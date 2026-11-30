@@ -13,7 +13,9 @@ main { max-width: 1180px; padding-top: 8px; }
 .prose a { color: #2563eb; text-decoration: none; }
 .prose a:hover { text-decoration: underline; }
 .prose sup a { font-size: 11px; font-weight: 600; padding: 0 1px; }
-.flow { margin: 36px auto 0; }
+.flow { margin: 28px auto 0; }
+.shot { max-width: 1100px; margin: 36px auto 0; }
+.shot img { width: 100%; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
 .fig-cap { text-align: center; color: #6b7280; font-size: 14px; margin: 14px auto 0; max-width: 720px; }
 .refs { font-size: 14px; line-height: 1.6; color: #4b5563; padding-left: 24px; margin-top: 0; margin-bottom: 60px; }
 .refs li { margin-bottom: 8px; word-break: break-word; }
@@ -64,20 +66,8 @@ better applications, and help researchers understand trends and key insights acr
 will add 2026 drugs as their review packages become available. We downloaded the list of novel drugs from the
 FDA.<sup><a href="#ref7">7</a></sup></p>
 <p>Then for each drug, we run the following pipeline (Figure 1):</p>
-<ol>
-  <li>Extraction agents read the approval documents (e.g., the label and reviews) and draft the key approval
-      information for the card. Each field is cited to a specific line in a document.</li>
-  <li>Self-healing: verification agents point out issues, for example if the quote doesn’t support the claim asserted.
-      Correction agents then re-investigate the documents to resolve the issues. This loop is repeated up to 3 times,
-      or until all issues are resolved.</li>
-  <li>Targeted information is extracted from other documents, for example, whether an Advisory Committee meeting was
-      held, and if so what the vote was.</li>
-  <li>Cards are published, with every citation opening a viewer at the exact cited line, in the context of the
-      original document.</li>
-</ol>
-<p>The result is {{N_CARDS}} drug cards, providing a free, open-source repository of this much regulatory information in one place.</p>
-<p>While we think this method reduces inaccuracies and hallucinations, we expect the database to continue to improve, and errors are still possible. The cards are therefore stored as JSON files in a public <a href="https://github.com/jsilbergDS/RxIndex" target="_blank" rel="noopener">GitHub repository</a>, and the website is rebuilt from them. Any agent or human user who notices an error can open a GitHub issue with the corrected information, or suggest an edit directly from the card.</p>
 </section>
+
 <div class="flow">
   <section class="step" style="--c:var(--s1)">
     <div class="kicker">1 · Extract</div>
@@ -126,8 +116,29 @@ FDA.<sup><a href="#ref7">7</a></sup></p>
     <div class="out">→ <b>a card a reviewer can audit in one click</b></div>
   </section>
 </div>
-
 <p class="fig-cap"><b>Figure 1.</b> How a card is built.</p>
+
+<section class="prose">
+
+<ol>
+  <li>Extraction agents read the approval documents (e.g., the label and reviews) and draft the key approval
+      information for the card. Each field is cited to a specific line in a document.</li>
+  <li>Self-healing: verification agents point out issues, for example if the quote doesn’t support the claim asserted.
+      Correction agents then re-investigate the documents to resolve the issues. This loop is repeated up to 3 times,
+      or until all issues are resolved.</li>
+  <li>Targeted information is extracted from other documents, for example, whether an Advisory Committee meeting was
+      held, and if so what the vote was.</li>
+  <li>Cards are published, with every citation opening a viewer at the exact cited line, in the context of the
+      original document.</li>
+</ol>
+<p>The result is {{N_CARDS}} drug cards, providing a free, open-source repository of this much regulatory information in one place.</p>
+<p>While we think this method reduces inaccuracies and hallucinations, we expect the database to continue to improve, and errors are still possible. The cards are therefore stored as JSON files in a public <a href="https://github.com/jsilbergDS/RxIndex" target="_blank" rel="noopener">GitHub repository</a>, and the website is rebuilt from them. Any agent or human user who notices an error can open a GitHub issue with the corrected information, or suggest an edit directly from the card.</p>
+</section>
+
+<figure class="shot"><img src="https://raw.githubusercontent.com/jsilbergDS/RxIndex/main/content/card_screenshot.png" alt="An RxIndex card with the source viewer open at a cited line"></figure>
+<p class="fig-cap"><b>Figure 2.</b> A card (Leqembi) with the source viewer open at the cited line.</p>
+
+
 
 <section class="prose">
 <h2>References</h2>

@@ -1,0 +1,38 @@
+name: Card screenshot
+
+# Takes content/card_screenshot.png (a card with the source viewer open) from the live
+# site and commits it. Runs when this workflow or the script changes, or by hand.
+# The Methods page loads the image from the repo, so no redeploy is needed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/screenshot.yml"
+      - "ci/screenshot.js"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright + Chromium
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Take screenshot
+        run: node ci/screenshot.js BLA761269 content/card_screenshot.png
+      - name: Commit screenshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/card_screenshot.png
+          git commit -m "Update card screenshot (Leqembi, source viewer open)" || echo "no change"
+          git push
