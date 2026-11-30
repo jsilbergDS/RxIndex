@@ -58,6 +58,12 @@ each field in a drug card is cited to an FDA approval document from the GXL pape
 database.<sup><a href="#ref6">6</a></sup> Users can click on a citation to see the document with the cited line
 highlighted, allowing them to see the quote in context.</p>
 
+</section>
+
+<figure class="shot"><img src="https://raw.githubusercontent.com/jsilbergDS/RxIndex/main/content/card_screenshot.png" alt="An RxIndex card with the source viewer open at a cited line"></figure>
+<p class="fig-cap"><b>Figure 1.</b> A card (Leqembi) with the source viewer open at the cited line.</p>
+
+<section class="prose">
 <p>We believe providing RxIndex Cards with all this information in one place can help pharmaceutical companies prepare
 better applications, and help researchers understand trends and key insights across recent drug approvals.</p>
 
@@ -65,7 +71,7 @@ better applications, and help researchers understand trends and key insights acr
 <p>Our universe of drugs for RxIndex Cards is novel small molecules and biologics approved between 2006 and 2025. We
 will add 2026 drugs as their review packages become available. We downloaded the list of novel drugs from the
 FDA.<sup><a href="#ref7">7</a></sup></p>
-<p>Then for each drug, we run the following pipeline (Figure 1):</p>
+<p>Then for each drug, we run the following pipeline (Figure 2):</p>
 </section>
 
 <div class="flow">
@@ -116,7 +122,7 @@ FDA.<sup><a href="#ref7">7</a></sup></p>
     <div class="out">→ <b>a card a reviewer can audit in one click</b></div>
   </section>
 </div>
-<p class="fig-cap"><b>Figure 1.</b> How a card is built.</p>
+<p class="fig-cap"><b>Figure 2.</b> How a card is built.</p>
 
 <section class="prose">
 
@@ -135,8 +141,7 @@ FDA.<sup><a href="#ref7">7</a></sup></p>
 <p>While we think this method reduces inaccuracies and hallucinations, we expect the database to continue to improve, and errors are still possible. The cards are therefore stored as JSON files in a public <a href="https://github.com/jsilbergDS/RxIndex" target="_blank" rel="noopener">GitHub repository</a>, and the website is rebuilt from them. Any agent or human user who notices an error can open a GitHub issue with the corrected information, or suggest an edit directly from the card.</p>
 </section>
 
-<figure class="shot"><img src="https://raw.githubusercontent.com/jsilbergDS/RxIndex/main/content/card_screenshot.png" alt="An RxIndex card with the source viewer open at a cited line"></figure>
-<p class="fig-cap"><b>Figure 2.</b> A card (Leqembi) with the source viewer open at the cited line.</p>
+
 
 
 
