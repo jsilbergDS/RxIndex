@@ -2248,91 +2248,132 @@ a { color:#2563eb; }
 <header><h1>RxIndex Cards</h1>
   <nav><a href="/">Cards</a><a href="/methods" class="on">Methods</a></nav></header>
 <main>
-<h2>How a card is built</h2>
-<p class="lede">Each card summarizes one FDA approval from the agency's own documents. Every field carries the exact
-quote, document and line it came from, so any claim can be checked against the source in one click.</p>
-
-<div class="flow">
-  <section class="step" style="--c:var(--s1)">
-    <div class="kicker">1 · Extract</div>
-    <h3>Read the FDA review</h3>
-    <p>A language model works through the drug's FDA approval documents (integrated, multidiscipline or medical
-    review, statistical review, label, approval letter), searching and reading the actual pages, and drafts a
-    structured card: indication, mechanism, pivotal trials, safety. For every field it quotes the exact source line.</p>
-    <div class="out">→ <b>draft card</b><br>a verbatim quote + document + line on every field</div>
-  </section>
-  <div class="arrow">→</div>
-
-  <section class="step" style="--c:var(--s2)">
-    <div class="kicker">2 · Verify &amp; correct</div>
-    <div class="loop">
-      <div class="cap">↻ repeat until clean</div>
-      <div class="box"><b>Quality review</b><span>A second model pass reviews the card and flags problems.</span></div>
-      <div class="box accent"><b>Source check</b><span>Every quote is matched against the text of the cited
-        document, and numbers in each field against their quotes. This is done programmatically, not on the model's say-so.</span></div>
-      <div class="box"><b>Correct</b><span>Re-grounds each flagged field in the documents, or removes it.</span></div>
-      <div class="foot">stops when nothing is left to fix, or after 3 rounds</div>
-    </div>
-    <div class="out">→ <b>checked card</b>: every quote found in its cited source; anything unresolved is flagged for review</div>
-  </section>
-  <div class="arrow">→</div>
-
-  <section class="step" style="--c:var(--s3)">
-    <div class="kicker">3 · Enrich</div>
-    <p style="margin-bottom:12px">The checked card is extended with the regulatory history, each section cited the same way:</p>
-    <div class="box enr"><b>Efficacy supplements</b><span>later indication expansions and new populations</span></div>
-    <div class="box enr"><b>Advisory committee</b><span>whether one was held, and the vote</span></div>
-    <div class="box enr"><b>Post-marketing requirements</b><span>studies FDA required as a condition of approval</span></div>
-    <div class="box enr"><b>Changes since approval<span class="tag">no AI</span></b><span>dated safety and efficacy label
-      changes, read from each label version's Recent Major Changes</span></div>
-    <div class="box enr"><b>Trial registry IDs<span class="tag">no AI</span></b><span>NCT numbers matched on ClinicalTrials.gov
-      by the sponsor's study ID when the FDA documents don't print them</span></div>
-    <div class="box enr" style="margin-bottom:0"><b>Therapeutic area</b><span>disease-area classification</span></div>
-  </section>
-  <div class="arrow">→</div>
-
-  <section class="step" style="--c:var(--s4)">
-    <div class="kicker">4 · Publish</div>
-    <p><b>Every quote is traceable:</b> each one links to the FDA document it came from, named by type, year and file,
-    and opened at the cited line.</p>
-    <p style="margin-top:12px"><b>Errors can be corrected:</b> “Suggest an edit” on any card opens a public pull request.
-    New quotes are checked automatically against the source before a reviewer merges it.</p>
-    <div class="out">→ <b>a card a reviewer can audit in one click</b></div>
-  </section>
-</div>
-
-<div class="notes">
-  <section class="note">
-    <h4>Coverage</h4>
-    <ul>
-      <li>Novel drugs and new biologics on CDER's NME / new-biologic list, approved 2006–2025:
-          cards for {{N_COVERED}} of {{N_LIST}}. Not covered: drugs with no FDA review documents available, or no Drugs@FDA record.</li>
-      <li>{{N_CARDS}} cards shown. Applications for different forms of the same drug with the same indication are
-          combined into one card; applications with different indications stay separate and link to each other.</li>
-    </ul>
-  </section>
-  <section class="note">
-    <h4>Limitations</h4>
-    <ul>
-      <li>The source check proves each quote <i>exists</i> in the cited document, not that it <i>supports</i> the
-          claim. That judgment comes from the model's quality review and from human reviewers.</li>
-      <li>In the latest builds, 16–19% of cards finished correction with at least one unresolved flag.</li>
-      <li>We checked whether our cards name the right pivotal trials. An outside research team had already looked
-          up, by hand, the pivotal trials for 195 cancer and neurology drugs approved 2015–2024. For 85% of those
-          drugs, our card lists exactly the same trials they did, and overall our cards found 90% of the trials on
-          their list.</li>
-      <li>Cards describe the original approval. Later changes appear only as summarized under “Changes since approval”.</li>
-    </ul>
-  </section>
-</div>
+{{CONTENT}}
 </main></body></html>"""
 
 
+METHODS_FILE = HERE / "content" / "methods.html"
+_METHODS_OVERRIDE = {"html": None}   # set by the editor's Save until the redeploy lands
+METHODS_VARS = lambda: {"N_CARDS": str(len(CARDS)), "N_COVERED": "778", "N_LIST": "782"}
+
+def _methods_content():
+    if _METHODS_OVERRIDE["html"] is not None:
+        return _METHODS_OVERRIDE["html"]
+    return METHODS_FILE.read_text() if METHODS_FILE.exists() else ""
+
+def _fill_vars(html, editable=False):
+    # {{N_CARDS}} etc. stay live; in the editor they become locked chips that save back as {{...}}
+    for k, v in METHODS_VARS().items():
+        rep = (f'<span data-var="{k}" contenteditable="false" class="var">{v}</span>' if editable else v)
+        html = html.replace("{{" + k + "}}", rep)
+    return html
+
 @app.route("/methods")
 def methods():
-    shown = len(CARDS)
-    return (METHODS_PAGE.replace("{{N_CARDS}}", str(shown))
-            .replace("{{N_COVERED}}", "778").replace("{{N_LIST}}", "782"))
+    return METHODS_PAGE.replace("{{CONTENT}}", _fill_vars(_methods_content()))
+
+
+# --- Methods editor (WYSIWYG): /methods/edit, password = Fly secret METHODS_EDIT_PASSWORD.
+# Save commits content/methods.html to GitHub (Fly secret GITHUB_TOKEN, contents:write),
+# which redeploys the site; the edit is also shown immediately via _METHODS_OVERRIDE.
+METHODS_EDIT_PASSWORD = os.environ.get("METHODS_EDIT_PASSWORD", "").strip()
+GITHUB_WRITE_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+
+_EDITOR_UI = """
+<style>
+#edbar{position:sticky;top:0;z-index:50;background:#111827;color:#e5e7eb;display:flex;gap:6px;align-items:center;padding:8px 16px;font-size:13px}
+#edbar button{background:#374151;color:white;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+#edbar button:hover{background:#4b5563} #edbar .save{background:#2f7d57} #edbar .save:hover{background:#256446}
+#edbar .sep{width:1px;height:20px;background:#4b5563;margin:0 4px} #edstatus{margin-left:10px;color:#9ca3af}
+#ed{outline:2px dashed #93c5fd;outline-offset:8px;border-radius:6px}
+.var{background:#e0e7ff;border-radius:4px;padding:0 3px}
+</style>
+<div id="edbar">
+  <b style="margin-right:8px">Editing Methods</b>
+  <button onclick="cmd('bold')"><b>B</b></button>
+  <button onclick="cmd('italic')"><i>I</i></button>
+  <button onclick="var u=prompt('Link URL');if(u)cmd('createLink',u)">Link</button>
+  <button onclick="cmd('unlink')">Unlink</button>
+  <span class="sep"></span>
+  <button onclick="cmd('undo')">Undo</button>
+  <button onclick="cmd('redo')">Redo</button>
+  <span class="sep"></span>
+  <button class="save" onclick="save()">Save</button>
+  <a href="/methods" style="color:#93c5fd;margin-left:6px">View page</a>
+  <span id="edstatus">Click any text to edit. Blue chips are live numbers.</span>
+</div>
+<script>
+function cmd(c,v){document.execCommand(c,false,v||null);document.getElementById('ed').focus();}
+async function save(){
+  var st=document.getElementById('edstatus'); st.textContent='Saving…';
+  var c=document.getElementById('ed').cloneNode(true);
+  c.querySelectorAll('span[data-var]').forEach(function(s){s.replaceWith('{{'+s.dataset.var+'}}');});
+  try{
+    var r=await fetch('/methods/save',{method:'POST',headers:{'Content-Type':'application/json','X-Methods-Editor':'1'},
+                                       body:JSON.stringify({html:c.innerHTML})});
+    var j=await r.json();
+    st.textContent = j.ok ? ('Saved. '+(j.note||'')) : ('Not saved: '+(j.error||r.status));
+  }catch(e){st.textContent='Not saved: '+e;}
+}
+</script>
+"""
+
+_EDITOR_LOGIN = """<!doctype html><html><head><meta charset="utf-8"><title>Edit Methods</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;background:#f3f4f6;display:flex;align-items:center;
+justify-content:center;height:100vh;margin:0}form{background:white;padding:28px;border-radius:12px;
+box-shadow:0 1px 4px rgba(0,0,0,.1)}input{padding:8px;font-size:14px;width:220px}button{padding:8px 14px;margin-left:6px}
+.e{color:#b91c1c;font-size:13px;margin-top:8px}</style></head><body>
+<form method="post"><div style="margin-bottom:10px;font-weight:600">Edit Methods</div>
+<input type="password" name="password" placeholder="Editor password" autofocus><button>Sign in</button>{ERR}</form>
+</body></html>"""
+
+@app.route("/methods/edit", methods=["GET", "POST"])
+def methods_edit():
+    if not METHODS_EDIT_PASSWORD:
+        return ("Methods editor is off: set the METHODS_EDIT_PASSWORD secret on Fly.", 503)
+    if request.method == "POST":
+        if _secrets.compare_digest(request.form.get("password", ""), METHODS_EDIT_PASSWORD):
+            session["methods_editor"] = True
+            return redirect("/methods/edit")
+        return _EDITOR_LOGIN.replace("{ERR}", '<div class="e">Wrong password</div>'), 401
+    if not session.get("methods_editor"):
+        return _EDITOR_LOGIN.replace("{ERR}", "")
+    body = '<div id="ed" contenteditable="true">' + _fill_vars(_methods_content(), editable=True) + '</div>'
+    page = METHODS_PAGE.replace("{{CONTENT}}", body)
+    return page.replace("<header>", _EDITOR_UI + "<header>", 1)
+
+def _clean_methods_html(h):
+    h = re.sub(r"(?is)<\s*(script|style|iframe|object|embed)\b.*?<\s*/\s*\1\s*>", "", h)
+    h = re.sub(r"(?is)<\s*(script|iframe|object|embed)\b[^>]*>", "", h)
+    h = re.sub(r'(?i)\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)', "", h)
+    h = re.sub(r'(?i)(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2', r'\1="#"', h)
+    return h.strip() + "\n"
+
+@app.route("/methods/save", methods=["POST"])
+def methods_save():
+    # same-origin JS only: custom header + JSON body (a cross-site form can't send these)
+    if not (session.get("methods_editor") and request.headers.get("X-Methods-Editor") == "1" and request.is_json):
+        return jsonify({"ok": False, "error": "not signed in"}), 403
+    html = _clean_methods_html((request.get_json(silent=True) or {}).get("html", ""))
+    if len(html) < 200:
+        return jsonify({"ok": False, "error": "content looks empty; not saved"}), 400
+    _METHODS_OVERRIDE["html"] = html
+    if not (GITHUB_WRITE_TOKEN and GITHUB_REPO):
+        return jsonify({"ok": True, "note": "Shown now, but NOT saved permanently (GITHUB_TOKEN secret not set)."})
+    import base64, urllib.request as _u
+    api = f"https://api.github.com/repos/{GITHUB_REPO}/contents/content/methods.html"
+    hdr = {"Authorization": f"Bearer {GITHUB_WRITE_TOKEN}", "Accept": "application/vnd.github+json",
+           "User-Agent": "rxindex-methods-editor"}
+    try:
+        cur = json.load(_u.urlopen(_u.Request(api + "?ref=main", headers=hdr), timeout=20))
+        body = json.dumps({"message": "Methods: edited via site editor", "branch": "main", "sha": cur["sha"],
+                           "content": base64.b64encode(html.encode()).decode()}).encode()
+        out = json.load(_u.urlopen(_u.Request(api, data=body, method="PUT",
+                                              headers={**hdr, "Content-Type": "application/json"}), timeout=30))
+        return jsonify({"ok": True, "note": "Committed to GitHub; the site redeploys in about 3 minutes.",
+                        "commit": (out.get("commit") or {}).get("html_url")})
+    except Exception as e:
+        return jsonify({"ok": False, "error": f"GitHub commit failed ({str(e)[:120]}); change is shown but not saved"}), 502
 
 
 @app.route("/")

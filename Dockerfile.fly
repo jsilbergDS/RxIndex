@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt "gunicorn>=21.2"
 COPY app.py .
 COPY data/ ./data/
 COPY adcomm_out/ ./adcomm_out/
+COPY content/ ./content/
 
 ENV PORT=8080
 EXPOSE 8080

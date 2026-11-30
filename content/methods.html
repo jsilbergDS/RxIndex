@@ -1,0 +1,77 @@
+<h2>How a card is built</h2>
+<p class="lede">Each card summarizes one FDA approval from the agency's own documents. Every field carries the exact
+quote, document and line it came from, so any claim can be checked against the source in one click.</p>
+
+<div class="flow">
+  <section class="step" style="--c:var(--s1)">
+    <div class="kicker">1 · Extract</div>
+    <h3>Read the FDA review</h3>
+    <p>A language model works through the drug's FDA approval documents (integrated, multidiscipline or medical
+    review, statistical review, label, approval letter), searching and reading the actual pages, and drafts a
+    structured card: indication, mechanism, pivotal trials, safety. For every field it quotes the exact source line.</p>
+    <div class="out">→ <b>draft card</b><br>a verbatim quote + document + line on every field</div>
+  </section>
+  <div class="arrow">→</div>
+
+  <section class="step" style="--c:var(--s2)">
+    <div class="kicker">2 · Verify &amp; correct</div>
+    <div class="loop">
+      <div class="cap">↻ repeat until clean</div>
+      <div class="box"><b>Quality review</b><span>A second model pass reviews the card and flags problems.</span></div>
+      <div class="box accent"><b>Source check</b><span>Every quote is matched against the text of the cited
+        document, and numbers in each field against their quotes. This is done programmatically, not on the model's say-so.</span></div>
+      <div class="box"><b>Correct</b><span>Re-grounds each flagged field in the documents, or removes it.</span></div>
+      <div class="foot">stops when nothing is left to fix, or after 3 rounds</div>
+    </div>
+    <div class="out">→ <b>checked card</b>: every quote found in its cited source; anything unresolved is flagged for review</div>
+  </section>
+  <div class="arrow">→</div>
+
+  <section class="step" style="--c:var(--s3)">
+    <div class="kicker">3 · Enrich</div>
+    <p style="margin-bottom:12px">The checked card is extended with the regulatory history, each section cited the same way:</p>
+    <div class="box enr"><b>Efficacy supplements</b><span>later indication expansions and new populations</span></div>
+    <div class="box enr"><b>Advisory committee</b><span>whether one was held, and the vote</span></div>
+    <div class="box enr"><b>Post-marketing requirements</b><span>studies FDA required as a condition of approval</span></div>
+    <div class="box enr"><b>Changes since approval<span class="tag">no AI</span></b><span>dated safety and efficacy label
+      changes, read from each label version's Recent Major Changes</span></div>
+    <div class="box enr"><b>Trial registry IDs<span class="tag">no AI</span></b><span>NCT numbers matched on ClinicalTrials.gov
+      by the sponsor's study ID when the FDA documents don't print them</span></div>
+    <div class="box enr" style="margin-bottom:0"><b>Therapeutic area</b><span>disease-area classification</span></div>
+  </section>
+  <div class="arrow">→</div>
+
+  <section class="step" style="--c:var(--s4)">
+    <div class="kicker">4 · Publish</div>
+    <p><b>Every quote is traceable:</b> each one links to the FDA document it came from, named by type, year and file,
+    and opened at the cited line.</p>
+    <p style="margin-top:12px"><b>Errors can be corrected:</b> “Suggest an edit” on any card opens a public pull request.
+    New quotes are checked automatically against the source before a reviewer merges it.</p>
+    <div class="out">→ <b>a card a reviewer can audit in one click</b></div>
+  </section>
+</div>
+
+<div class="notes">
+  <section class="note">
+    <h4>Coverage</h4>
+    <ul>
+      <li>Novel drugs and new biologics on CDER's NME / new-biologic list, approved 2006–2025:
+          cards for {{N_COVERED}} of {{N_LIST}}. Not covered: drugs with no FDA review documents available, or no Drugs@FDA record.</li>
+      <li>{{N_CARDS}} cards shown. Applications for different forms of the same drug with the same indication are
+          combined into one card; applications with different indications stay separate and link to each other.</li>
+    </ul>
+  </section>
+  <section class="note">
+    <h4>Limitations</h4>
+    <ul>
+      <li>The source check proves each quote <i>exists</i> in the cited document, not that it <i>supports</i> the
+          claim. That judgment comes from the model's quality review and from human reviewers.</li>
+      <li>In the latest builds, 16–19% of cards finished correction with at least one unresolved flag.</li>
+      <li>We checked whether our cards name the right pivotal trials. An outside research team had already looked
+          up, by hand, the pivotal trials for 195 cancer and neurology drugs approved 2015–2024. For 85% of those
+          drugs, our card lists exactly the same trials they did, and overall our cards found 90% of the trials on
+          their list.</li>
+      <li>Cards describe the original approval. Later changes appear only as summarized under “Changes since approval”.</li>
+    </ul>
+  </section>
+</div>
