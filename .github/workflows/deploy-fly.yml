@@ -47,6 +47,19 @@ jobs:
             *)         echo "::warning title=Fly token::FLY_API_TOKEN is set but does not start with 'FlyV1 ' - may be truncated or the wrong token type" ;;
           esac
 
+      # Custom domain: make sure Fly has certificates for rxindex.ai (DNS lives at
+      # Squarespace: A/AAAA @ -> app IPs, CNAME www -> rxindex-cards.fly.dev).
+      # "certs add" fails harmlessly if the cert already exists; status goes to annotations.
+      - name: Custom-domain certificates
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN || secrets.FLY_API_KEY }}
+        run: |
+          for h in rxindex.ai www.rxindex.ai; do
+            flyctl certs add "$h" -a rxindex-cards >/dev/null 2>&1 || true
+            st=$(flyctl certs show "$h" -a rxindex-cards 2>&1 | tr '\n' ' ' | tr -s ' ' | cut -c1-600)
+            echo "::notice title=cert $h::$st"
+          done
+
       - name: Deploy
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN || secrets.FLY_API_KEY }}
