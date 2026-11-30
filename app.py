@@ -2262,7 +2262,7 @@ a { color:#2563eb; }
 }
 </style></head><body>
 <header><h1>RxIndex Cards</h1>
-  <nav><a href="/">Cards</a><a href="/methods" class="on">Methods</a></nav></header>
+  <nav><a href="/">Cards</a><a href="/methods" class="on">Methods</a><a href="https://github.com/jsilbergDS/RxIndex" target="_blank" rel="noopener">GitHub</a></nav></header>
 <main>
 {{CONTENT}}
 </main></body></html>"""
@@ -2412,7 +2412,7 @@ def index():
 {STYLE}
 </head><body>
 <header>
-  <h1>RxIndex Cards <span class="nav"><a href="/" class="on">Cards</a><a href="/methods">Methods</a></span></h1>
+  <h1>RxIndex Cards <span class="nav"><a href="/" class="on">Cards</a><a href="/methods">Methods</a><a href="https://github.com/jsilbergDS/RxIndex" target="_blank" rel="noopener">GitHub</a></span></h1>
   <div class="sub">{len(CARDS)} FDA drug approvals</div>
 </header>
 <div class="layout">
