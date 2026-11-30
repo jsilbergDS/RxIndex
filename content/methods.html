@@ -1,7 +1,68 @@
-<h2>How a card is built</h2>
-<p class="lede">Each card summarizes one FDA approval from the agency's own documents. Every field carries the exact
-quote, document and line it came from, so any claim can be checked against the source in one click.</p>
+<style>
+.prose { max-width: 880px; font-size: 15.5px; line-height: 1.7; color: #1f2937; }
+.prose h2 { font-size: 22px; margin: 28px 0 10px; }
+.prose p { margin: 0 0 14px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin-bottom: 6px; }
+.prose sup a { text-decoration: none; font-size: 11px; }
+.fig-cap { color: #4b5563; font-size: 13.5px; margin: 10px 0 0; }
+.refs { max-width: 880px; font-size: 13.5px; line-height: 1.6; color: #374151; padding-left: 22px; }
+.refs li { margin-bottom: 6px; word-break: break-word; }
+</style>
 
+<section class="prose">
+<h2>Introduction</h2>
+<p>In drafting new drug applications, regulatory intelligence teams frequently review previous drug approvals for
+information about what the FDA may be looking for, or lessons learned from previous approvals. For example, teams may
+wish to know the size of pivotal trials for previous drugs with the same mechanism of action, or if that drug ended up
+with any warning on the label. This information can be scattered across drug labels, FDA review packages, Advisory
+Committee transcripts, and more.<sup><a href="#ref1">1</a></sup> While the FDA makes Drug Trials Snapshots available,
+these are aimed at patients and healthcare professionals, cover only novel drugs approved since 2015, and are not
+comprehensive.<sup><a href="#ref2">2</a></sup> Private companies also make this information available in centralized
+databases, but behind subscriptions, making them harder to access.<sup><a href="#ref3">3</a></sup></p>
+
+<p>Large Language Models (LLMs) like ChatGPT and Claude can help level the playing field, making more information
+readily available to regulatory intelligence teams, researchers, and scientists alike. We use LLMs (in this case
+Claude Opus 4.8<sup><a href="#ref4">4</a></sup>) to introduce RxIndex Cards: a card for novel small molecules and
+biologics approved between 2006 and 2025 that includes the following information:</p>
+<ul>
+  <li>Indication</li>
+  <li>Key approval evidence, including the size and endpoints of key trials</li>
+  <li>Expedited programs used for the drug (e.g., Breakthrough Therapy, Priority Review, Accelerated Approval)</li>
+  <li>Whether the drug had a Complete Response Letter, and/or an Advisory Committee meeting</li>
+  <li>Significant changes to the indication or label since approval</li>
+</ul>
+<p>We will add 2026 drugs as their review packages become available.</p>
+
+<p>However, a key limitation of these models is that they can misunderstand or even fabricate
+information.<sup><a href="#ref5">5</a></sup> As a result, we utilize a “self-healing” framework, where an LLM critic
+reviews the initial draft of each card and flags issues that are then fixed by a correction agent. That loop continues
+until there are no remaining issues or a maximum number of loops has been reached. To further minimize hallucinations,
+each field in a drug card is cited to an FDA approval document from the GXL paperclip
+database.<sup><a href="#ref6">6</a></sup> Users can click on a citation to see the document with the cited line
+highlighted, allowing them to see the quote in context.</p>
+
+<p>We believe providing RxIndex Cards with all this information in one place can help pharmaceutical companies prepare
+better applications, and help researchers understand trends and key insights across recent drug approvals.</p>
+
+<h2>Methods</h2>
+<p>Our universe of drugs for RxIndex Cards is novel small molecules and biologics approved between 2006 and 2025. We
+will add 2026 drugs as their review packages become available. We downloaded the list of novel drugs from the
+FDA.<sup><a href="#ref7">7</a></sup></p>
+<p>Then for each drug, we run the following pipeline (Figure 1):</p>
+<ol>
+  <li>Extraction agents read the approval documents (e.g., the label and reviews) and draft the key approval
+      information for the card. Each field is cited to a specific line in a document.</li>
+  <li>Self-healing: verification agents point out issues, for example if the quote doesn’t support the claim asserted.
+      Correction agents then re-investigate the documents to resolve the issues. This loop is repeated up to 3 times,
+      or until all issues are resolved.</li>
+  <li>Targeted information is extracted from other documents, for example, whether an Advisory Committee meeting was
+      held, and if so what the vote was.</li>
+  <li>Cards are published, with every citation opening a viewer at the exact cited line, in the context of the
+      original document.</li>
+</ol>
+<p>The result is {{N_CARDS}} drug cards.</p>
+</section>
 <div class="flow">
   <section class="step" style="--c:var(--s1)">
     <div class="kicker">1 · Extract</div>
@@ -51,20 +112,26 @@ quote, document and line it came from, so any claim can be checked against the s
   </section>
 </div>
 
-<div class="notes">
-  <section class="note">
-    <h4>Coverage</h4>
-    <ul>
-      <li>Novel drugs and new biologics on CDER's NME / new-biologic list, approved 2006–2025:
-          cards for {{N_COVERED}} of {{N_LIST}}. Not covered: drugs with no FDA review documents available, or no Drugs@FDA record.</li>
-      <li>{{N_CARDS}} cards shown. Applications for different forms of the same drug with the same indication are
-          combined into one card; applications with different indications stay separate and link to each other.</li>
-    </ul>
-  </section>
-  <section class="note">
-    <h4>Limitations</h4>
-    <ul>
-      <li>Cards describe the original approval. Later changes appear only as summarized under “Changes since approval”.</li>
-    </ul>
-  </section>
-</div>
+<p class="fig-cap"><b>Figure 1.</b> How a card is built.</p>
+
+<section class="prose">
+<h2>References</h2>
+</section>
+<ol class="refs">
+  <li id="ref1">Reagan-Udall Foundation for the FDA. <i>Improving Access to Publicly Available FDA Information.</i> 2024.
+      <a href="https://reaganudall.org/sites/default/files/2024-07/Improving-Access-to-Publicly-Available-FDA-Information-Final.pdf" target="_blank" rel="noopener">reaganudall.org</a></li>
+  <li id="ref2">U.S. Food and Drug Administration. Drug Trials Snapshots.
+      <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/drug-trials-snapshots" target="_blank" rel="noopener">fda.gov</a></li>
+  <li id="ref3">Elsevier. PharmaPendium.
+      <a href="https://www.elsevier.com/products/pharmapendium" target="_blank" rel="noopener">elsevier.com</a></li>
+  <li id="ref4">Anthropic. Claude models overview (Claude Opus 4.8).
+      <a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">platform.claude.com</a></li>
+  <li id="ref5">When AI Meets the FDA: An Evaluation of Large Language Models Performance in Regulatory and Clinical Trial
+      Data Extraction, Synthesis, and Analysis. <i>medRxiv</i>, 2025.
+      <a href="https://www.medrxiv.org/content/10.64898/2025.12.22.25342875v1.full" target="_blank" rel="noopener">medrxiv.org</a></li>
+  <li id="ref6">GXL. Paperclip.
+      <a href="https://paperclip.gxl.ai" target="_blank" rel="noopener">paperclip.gxl.ai</a></li>
+  <li id="ref7">U.S. Food and Drug Administration. Compilation of CDER New Molecular Entity (NME) Drug and New Biologic
+      Approvals.
+      <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/compilation-cder-new-molecular-entity-nme-drug-and-new-biologic-approvals" target="_blank" rel="noopener">fda.gov</a></li>
+</ol>
