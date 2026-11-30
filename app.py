@@ -610,7 +610,13 @@ def doc_view(doc_id):
         cls = "ln hl" if (target is not None and n == target) else "ln"
         rows.append('<div class="' + cls + '" id="L' + str(n) + '"><div class="n" data-n="' + str(n) + '" title="Copy a citation for this line" onclick="cp(this)">L' + str(n) + '</div><div class="t">' + H(t) + '</div></div>')
     body = "".join(rows)
-    jump = ('<script>var t=document.getElementById("L' + str(target) + '"); if(t) t.scrollIntoView({block:"center"});</script>') if target is not None else ""
+    # Scroll to the cited line, and again whenever the frame resizes in the first 1.5 s:
+    # the side panel animates open from width 0, so a scroll done mid-animation lands wrong.
+    jump = ('<script>(function(){var t=document.getElementById("L' + str(target) + '");if(!t)return;'
+            'function go(){t.scrollIntoView({block:"center"});}go();'
+            'var t0=Date.now();window.addEventListener("load",go);'
+            'window.addEventListener("resize",function(){if(Date.now()-t0<1500)go();});'
+            'setTimeout(go,250);})();</script>') if target is not None else ""
     # Click a line number -> copy {"quote","doc_id","line"} for a card edit / issue.
     copy_js = ('<script>var DOC=' + json.dumps(doc_id) + ';function cp(el){var q=el.nextElementSibling.textContent.replace(/\\s+/g," ").trim();'
                'var j=JSON.stringify({quote:q,doc_id:DOC,line:+el.dataset.n});'
@@ -1038,7 +1044,8 @@ def render_cited(field) -> str | None:
             if re.search(r"(?<!\d)" + re.escape(n) + r"(?!\d)", c.get("quote") or ""):
                 # Search text = the citation's FULL quote (not the bare number), so
                 # the doc viewer anchors on the source row, not the first stray "25".
-                spans.append((s0, e0, _cm(c), c.get("quote") or n))
+                e1 = e0 + 1 if (e0 < len(text) and text[e0] == "%") else e0   # marker after "%", not "31¹⁰%"
+                spans.append((s0, e1, _cm(c), c.get("quote") or n))
                 placed.add((c.get("doc_id"), c.get("line")))
                 break
     spans.sort(key=lambda x: (x[0], -x[1]))
@@ -1046,6 +1053,12 @@ def render_cited(field) -> str | None:
     for s, e, m, q in spans:
         if s < last_end: continue
         kept.append((s, e, m, q)); last_end = e
+    # One marker per source per field, at the LAST place it supports: "31% vs 22% ...
+    # 1% to 19%¹⁰" instead of a "¹⁰" after every number from the same table row.
+    last_for = {}
+    for i, (s, e, m, q) in enumerate(kept):
+        last_for[(m.get("doc_id"), m.get("line"))] = i
+    kept = [k for i, k in enumerate(kept) if last_for[(k[2].get("doc_id"), k[2].get("line"))] == i]
     out = _render_field_referenced(text, kept, flag_uncited=False)
     # Trailing markers for any citation that couldn't be placed inline — so NO
     # citation is silently dropped.
@@ -2144,10 +2157,13 @@ function openDoc(docId, line, q, label) {
   if (line != null) qs.push('line=' + line);
   if (q) qs.push('q=' + encodeURIComponent(q));
   if (qs.length) src += '?' + qs.join('&');
-  frame.src = src;
   if (titleEl) titleEl.textContent = (label || 'FDA review OCR')
       + (line != null ? (' · line ' + line) : '') + ' · OCR';
+  // open the panel first; load the doc once its width animation (0.18s) is done so the
+  // jump to the cited line happens at the final width
+  const wasOpen = panel.classList.contains('open');
   panel.classList.add('open');
+  if (wasOpen) frame.src = src; else setTimeout(() => { frame.src = src; }, 220);
 }
 // Citations always open the paperclip OCR at the exact cited line.
 document.body.addEventListener('click', (e) => {
